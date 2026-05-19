@@ -6,11 +6,12 @@ import 'home_page.dart';
 import 'goals_page.dart';
 import 'profile_page.dart';
 import 'detail_item_page.dart';
+import 'item_scanned_page.dart';
+
+import '../services/inventory_service.dart';
 
 class InventoryPage extends StatefulWidget {
-  final String? imagePath;
-
-  const InventoryPage({super.key, this.imagePath});
+  const InventoryPage({super.key});
 
   @override
   State<InventoryPage> createState() => _InventoryPageState();
@@ -27,34 +28,37 @@ class _InventoryPageState extends State<InventoryPage> {
       "subtitle": "Purchased March 28",
       "badge": "2 DAYS LEFT",
       "status": "Expired",
-      "color": Colors.red,
+      "color": 0xFFF44336,
       "progress": 0.3,
     },
+
     {
       "image": "assets/images/apple.png",
       "title": "Apple",
       "subtitle": "Purchased March 28",
       "badge": "12 DAYS LEFT",
       "status": "Fresh",
-      "color": Colors.green,
+      "color": 0xFF4CAF50,
       "progress": 0.7,
     },
+
     {
       "image": "assets/images/carrot.png",
       "title": "Carrot",
       "subtitle": "Purchased March 28",
       "badge": "6 DAYS LEFT",
       "status": "Almost Expired",
-      "color": Colors.orange,
+      "color": 0xFFFF9800,
       "progress": 0.5,
     },
+
     {
       "image": "assets/images/broccoli.png",
       "title": "Broccoli",
       "subtitle": "Purchased March 28",
       "badge": "5 DAYS LEFT",
       "status": "Expired",
-      "color": Colors.red,
+      "color": 0xFFF44336,
       "progress": 0.2,
     },
   ];
@@ -62,40 +66,38 @@ class _InventoryPageState extends State<InventoryPage> {
   @override
   void initState() {
     super.initState();
-
-    if (widget.imagePath != null) {
-      items.insert(0, {
-        "image": widget.imagePath!,
-        "title": "New Item",
-        "subtitle": "Added just now",
-        "badge": "NEW",
-        "status": "Fresh",
-        "color": Colors.green,
-        "progress": 1.0,
-      });
-    }
+    loadInventory();
   }
 
+  /// ================= LOAD INVENTORY =================
+  Future<void> loadInventory() async {
+    await InventoryService.loadItems();
+
+    setState(() {
+      items.insertAll(0, InventoryService.items);
+    });
+  }
+
+  /// ================= CAMERA =================
   Future<void> openCamera() async {
     final picker = ImagePicker();
 
-    final XFile? photo = await picker.pickImage(source: ImageSource.camera);
+    final XFile? photo = await picker.pickImage(
+      source: ImageSource.camera,
+      imageQuality: 100,
+    );
 
     if (photo != null) {
-      setState(() {
-        items.insert(0, {
-          "image": photo.path,
-          "title": "New Item",
-          "subtitle": "Added just now",
-          "badge": "NEW",
-          "status": "Fresh",
-          "color": Colors.green,
-          "progress": 1.0,
-        });
-      });
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ItemScannedPage(imagePath: photo.path),
+        ),
+      );
     }
   }
 
+  /// ================= FILTER =================
   void showFilter() {
     showModalBottomSheet(
       context: context,
@@ -194,7 +196,7 @@ class _InventoryPageState extends State<InventoryPage> {
 
                   const SizedBox(height: 10),
 
-                  filterItem(setModalState, Colors.yellow, "Almost Expired"),
+                  filterItem(setModalState, Colors.orange, "Almost Expired"),
 
                   const SizedBox(height: 10),
 
@@ -328,6 +330,28 @@ class _InventoryPageState extends State<InventoryPage> {
     );
   }
 
+  /// ================= STATUS BADGE =================
+  Widget statusBadge(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(20),
+      ),
+
+      child: Text(
+        text,
+
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     List filteredItems = items.where((item) {
@@ -358,31 +382,51 @@ class _InventoryPageState extends State<InventoryPage> {
 
               child: Column(
                 children: [
+                  /// ================= HEADER CARD =================
                   Container(
                     padding: const EdgeInsets.all(15),
 
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
+
                       border: Border.all(color: const Color(0xFF74A830)),
                     ),
 
-                    child: const Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
 
                       children: [
-                        Text(
+                        const Text(
                           "57 Foods & Ingredients Collected",
+
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
                           ),
                         ),
 
-                        SizedBox(height: 5),
+                        const SizedBox(height: 5),
 
-                        Text(
+                        const Text(
                           "Monitor your food and grocery stocks to ensure they don't expire.",
+                        ),
+
+                        const SizedBox(height: 15),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+                          children: [
+                            statusBadge("Fresh 12", const Color(0xFF4CAF50)),
+
+                            statusBadge(
+                              "Almost Expired 7",
+                              const Color(0xFFFF9800),
+                            ),
+
+                            statusBadge("Expired 2", const Color(0xFFF44336)),
+                          ],
                         ),
                       ],
                     ),
@@ -464,6 +508,7 @@ class _InventoryPageState extends State<InventoryPage> {
         ),
       ),
 
+      /// ================= FLOAT CAMERA =================
       floatingActionButton: Container(
         height: 65,
         width: 65,
@@ -482,6 +527,7 @@ class _InventoryPageState extends State<InventoryPage> {
 
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 
+      /// ================= NAVBAR =================
       bottomNavigationBar: BottomAppBar(
         shape: const CircularNotchedRectangle(),
         notchMargin: 8,
@@ -589,7 +635,7 @@ class _InventoryPageState extends State<InventoryPage> {
                         ),
 
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.2),
+                          color: Color(color).withOpacity(0.2),
 
                           borderRadius: BorderRadius.circular(20),
                         ),
@@ -597,7 +643,7 @@ class _InventoryPageState extends State<InventoryPage> {
                         child: Text(
                           badge,
 
-                          style: TextStyle(color: color, fontSize: 12),
+                          style: TextStyle(color: Color(color), fontSize: 12),
                         ),
                       ),
                     ],
@@ -617,7 +663,7 @@ class _InventoryPageState extends State<InventoryPage> {
                         FractionallySizedBox(
                           widthFactor: progress,
 
-                          child: Container(height: 6, color: color),
+                          child: Container(height: 6, color: Color(color)),
                         ),
                       ],
                     ),

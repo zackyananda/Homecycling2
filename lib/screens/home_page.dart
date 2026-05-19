@@ -5,6 +5,7 @@ import 'inventory_page.dart';
 import 'goals_page.dart';
 import 'profile_page.dart';
 import 'popup_expiring.dart';
+import 'item_scanned_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 
@@ -16,7 +17,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-
   String username = "Username";
   String photo = "";
 
@@ -31,7 +31,7 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  /// LOAD PROFILE
+  /// ================= LOAD PROFILE =================
   Future<void> loadProfile() async {
     final data = await AuthService.getProfile();
 
@@ -41,31 +41,33 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  /// ================= OPEN CAMERA =================
   Future<void> openCamera() async {
     final picker = ImagePicker();
 
     final XFile? photoFile = await picker.pickImage(
       source: ImageSource.camera,
+      imageQuality: 100,
     );
 
     if (photoFile != null) {
+      /// 🔥 LANGSUNG KE ITEM SCANNED PAGE
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => InventoryPage(imagePath: photoFile.path),
+          builder: (_) => ItemScannedPage(imagePath: photoFile.path),
         ),
       );
     }
   }
 
-  /// POPUP CONTROL
+  /// ================= POPUP CONTROL =================
   void checkPopup() async {
     final prefs = await SharedPreferences.getInstance();
 
     bool alreadyShown = prefs.getBool("popupShown") ?? false;
 
     if (!alreadyShown) {
-
       await Future.delayed(const Duration(milliseconds: 300));
       if (!mounted) return;
 
@@ -91,16 +93,12 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
-              /// ================= HEADER =================
               /// ================= HEADER =================
               GestureDetector(
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const ProfilePage(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const ProfilePage()),
                   );
                 },
                 child: Container(
@@ -110,21 +108,20 @@ class _HomePageState extends State<HomePage> {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: const Color(0xFF74A830)),
                     boxShadow: const [
-                      BoxShadow(color: Colors.black12, blurRadius: 6)
+                      BoxShadow(color: Colors.black12, blurRadius: 6),
                     ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       Row(
                         children: [
-
                           CircleAvatar(
                             radius: 25,
                             backgroundColor: Colors.grey,
-                            backgroundImage:
-                            photo.isNotEmpty ? FileImage(File(photo)) : null,
+                            backgroundImage: photo.isNotEmpty
+                                ? FileImage(File(photo))
+                                : null,
                             child: photo.isEmpty
                                 ? const Icon(Icons.person, color: Colors.white)
                                 : null,
@@ -138,10 +135,11 @@ class _HomePageState extends State<HomePage> {
                               Text(
                                 "Hi! $username",
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                ),
                               ),
-                              const Text("11 March 2026")
+                              const Text("11 March 2026"),
                             ],
                           ),
                         ],
@@ -153,25 +151,23 @@ class _HomePageState extends State<HomePage> {
 
                       const SizedBox(height: 8),
 
-                      /// 🔥 PROGRESS BAR CLICK
+                      /// ================= PROGRESS BAR =================
                       GestureDetector(
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const GoalsPage(), // atau GoalsDetailPage kalau ada
+                              builder: (_) => const GoalsPage(),
                             ),
                           );
                         },
                         child: Row(
                           children: [
-
                             Expanded(
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(20),
                                 child: Stack(
                                   children: [
-
                                     Container(
                                       height: 20,
                                       color: const Color(0xFFD7C9C9),
@@ -196,7 +192,6 @@ class _HomePageState extends State<HomePage> {
                                         ),
                                       ),
                                     ),
-
                                   ],
                                 ),
                               ),
@@ -207,12 +202,10 @@ class _HomePageState extends State<HomePage> {
                             Image.asset(
                               "assets/icon/Eco-Champion_Badge.png",
                               width: 40,
-                            )
-
+                            ),
                           ],
                         ),
                       ),
-
                     ],
                   ),
                 ),
@@ -227,13 +220,12 @@ class _HomePageState extends State<HomePage> {
                   color: const Color(0xFF577E24),
                   borderRadius: BorderRadius.circular(25),
                   boxShadow: const [
-                    BoxShadow(color: Colors.black26, blurRadius: 10)
+                    BoxShadow(color: Colors.black26, blurRadius: 10),
                   ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     const Text(
                       "Let’s Reduce Food Waste Today",
                       style: TextStyle(
@@ -260,10 +252,9 @@ class _HomePageState extends State<HomePage> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      onPressed: openCamera, // 🔥 juga bisa dari sini
+                      onPressed: openCamera,
                       child: const Text("Start Scanning"),
-                    )
-
+                    ),
                   ],
                 ),
               ),
@@ -273,7 +264,6 @@ class _HomePageState extends State<HomePage> {
               /// ================= MENU =================
               Row(
                 children: [
-
                   Expanded(
                     child: GestureDetector(
                       onTap: () {
@@ -299,9 +289,7 @@ class _HomePageState extends State<HomePage> {
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => const GoalsPage(),
-                          ),
+                          MaterialPageRoute(builder: (_) => const GoalsPage()),
                         );
                       },
                       child: menuCard(
@@ -311,7 +299,6 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                   ),
-
                 ],
               ),
 
@@ -320,9 +307,7 @@ class _HomePageState extends State<HomePage> {
               /// ================= HISTORY =================
               const Text(
                 "Recent History",
-                style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 10),
@@ -332,13 +317,12 @@ class _HomePageState extends State<HomePage> {
                 "Added Item via Camera",
                 "Just now - Inventory",
               ),
-
             ],
           ),
         ),
       ),
 
-      /// 🔥 FLOAT CAMERA
+      /// ================= FLOAT CAMERA =================
       floatingActionButton: Container(
         height: 70,
         width: 70,
@@ -374,15 +358,27 @@ class _HomePageState extends State<HomePage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-
               navItem(context, "assets/navbar/home.png", "Home", true, 0),
-              navItem(context, "assets/navbar/inventory.png", "Inventory", false, 1),
+
+              navItem(
+                context,
+                "assets/navbar/inventory.png",
+                "Inventory",
+                false,
+                1,
+              ),
 
               const SizedBox(width: 40),
 
               navItem(context, "assets/navbar/goals.png", "Goals", false, 2),
-              navItem(context, "assets/navbar/profile.png", "Profile", false, 3),
 
+              navItem(
+                context,
+                "assets/navbar/profile.png",
+                "Profile",
+                false,
+                3,
+              ),
             ],
           ),
         ),
@@ -396,16 +392,14 @@ class _HomePageState extends State<HomePage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 6)
-        ],
+        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
       ),
       child: Column(
         children: [
           Image.asset(icon, width: 40),
           const SizedBox(height: 10),
           Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text(subtitle, style: const TextStyle(color: Colors.grey))
+          Text(subtitle, style: const TextStyle(color: Colors.grey)),
         ],
       ),
     );
@@ -429,7 +423,7 @@ class _HomePageState extends State<HomePage> {
               Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
               Text(subtitle, style: const TextStyle(color: Colors.grey)),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -440,14 +434,20 @@ class _HomePageState extends State<HomePage> {
       child: InkWell(
         onTap: () {
           if (index == 1) {
-            Navigator.pushReplacement(context,
-                MaterialPageRoute(builder: (_) => const InventoryPage()));
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const InventoryPage()),
+            );
           } else if (index == 2) {
-            Navigator.pushReplacement(context,
-                MaterialPageRoute(builder: (_) => const GoalsPage()));
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const GoalsPage()),
+            );
           } else if (index == 3) {
-            Navigator.pushReplacement(context,
-                MaterialPageRoute(builder: (_) => const ProfilePage()));
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfilePage()),
+            );
           }
         },
         child: Column(
@@ -458,14 +458,16 @@ class _HomePageState extends State<HomePage> {
               width: 24,
               color: active ? const Color(0xFF74A830) : Colors.black,
             ),
+
             const SizedBox(height: 5),
+
             Text(
               title,
               style: TextStyle(
                 fontSize: 12,
                 color: active ? const Color(0xFF74A830) : Colors.black,
               ),
-            )
+            ),
           ],
         ),
       ),
